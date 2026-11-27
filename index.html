@@ -1,0 +1,439 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Daily Task Organizer</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2ff;
+            color: #1e293b;
+        }
+
+        header {
+            background: linear-gradient(120deg, #172554, #2563eb);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 17px;
+            color: #dbeafe;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 25px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            color: #1e3a8a;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #64748b;
+        }
+
+        .task-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .task-card h2 {
+            margin-bottom: 20px;
+            color: #1e3a8a;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #172554;
+            transform: translateY(-2px);
+        }
+
+        .reverse-btn {
+            background: #7c3aed;
+        }
+
+        .reverse-btn:hover {
+            background: #5b21b6;
+        }
+
+        .label-btn {
+            background: #059669;
+        }
+
+        .label-btn:hover {
+            background: #047857;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        th {
+            background: #1e3a8a;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        tr:hover {
+            background: #eff6ff;
+        }
+
+        .time {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .task-number {
+            color: #64748b;
+            font-weight: bold;
+        }
+
+        .status {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .message {
+            margin-top: 20px;
+            color: #059669;
+            font-weight: bold;
+            min-height: 20px;
+        }
+
+        footer {
+            background: #172554;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        @media(max-width: 600px) {
+            header h1 {
+                font-size: 27px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .task-card {
+                padding: 15px;
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 450px;
+            }
+
+            .controls button {
+                flex: 1 1 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>📅 My Daily Task Organizer</h1>
+    <p>Plan Your Day, Organize Your Tasks!</p>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h2>Welcome to Your Task Manager!</h2>
+        <p>Organize your daily activities using JavaScript array methods.</p>
+    </div>
+
+    <div class="task-card">
+
+        <h2>📝 My Daily Tasks</h2>
+
+        <div class="controls">
+
+            <button onclick="sortByName()">
+                🔤 Sort Task Names
+            </button>
+
+            <button class="reverse-btn" onclick="reverseTasks()">
+                🔄 Reverse List
+            </button>
+
+            <button onclick="sortByTime()">
+                🕒 Sort Task Times
+            </button>
+
+            <button class="label-btn" onclick="addTimeLabels()">
+                🏷️ Add Time Labels
+            </button>
+
+            <button onclick="resetTasks()">
+                ↩ Reset List
+            </button>
+
+        </div>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Task Name</th>
+                    <th>Task Time</th>
+                    <th>Category</th>
+                </tr>
+            </thead>
+
+            <tbody id="taskList"></tbody>
+
+        </table>
+
+        <div class="message" id="message">
+            Your daily tasks are ready!
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    <h3>📅 Daily Task Organizer</h3>
+    <p>Stay Organized. Stay Productive. Make Every Day Count!</p>
+</footer>
+
+
+<script>
+
+// Original array of tasks
+
+const originalTasks = [
+    { name: "Complete Homework", time: "04:00 PM", category: "Study" },
+    { name: "Morning Exercise", time: "06:30 AM", category: "Health" },
+    { name: "Read a Book", time: "08:00 PM", category: "Personal" },
+    { name: "Attend Online Class", time: "10:00 AM", category: "Study" },
+    { name: "Have Lunch", time: "01:00 PM", category: "Personal" },
+    { name: "Play Outdoor Games", time: "05:00 PM", category: "Sports" },
+    { name: "Complete School Project", time: "11:00 AM", category: "Study" }
+];
+
+// Create a separate working array
+
+let tasks = originalTasks.map(task => ({ ...task }));
+
+let labelsAdded = false;
+
+
+// Display tasks on webpage
+
+function displayTasks() {
+
+    let output = "";
+
+    tasks.forEach((task, index) => {
+
+        let displayTime = labelsAdded
+            ? "Time: " + task.time
+            : task.time;
+
+        output += `
+            <tr>
+                <td class="task-number">${index + 1}</td>
+                <td><strong>${task.name}</strong></td>
+                <td class="time">${displayTime}</td>
+                <td>
+                    <span class="status">${task.category}</span>
+                </td>
+            </tr>
+        `;
+
+    });
+
+    document.getElementById("taskList").innerHTML = output;
+
+}
+
+
+// Sort task names alphabetically using sort()
+
+function sortByName() {
+
+    tasks.sort((a, b) =>
+        a.name.localeCompare(b.name)
+    );
+
+    displayTasks();
+
+    showMessage("Task names sorted alphabetically!");
+
+}
+
+
+// Reverse the task list using reverse()
+
+function reverseTasks() {
+
+    tasks.reverse();
+
+    displayTasks();
+
+    showMessage("Task list reversed successfully!");
+
+}
+
+
+// Convert time into minutes for comparison
+
+function getMinutes(time) {
+
+    let cleanTime = time.replace("Time: ", "");
+
+    let parts = cleanTime.match(/(\d+):(\d+)\s*(AM|PM)/i);
+
+    let hours = parseInt(parts[1]);
+    let minutes = parseInt(parts[2]);
+    let period = parts[3].toUpperCase();
+
+    if (period === "PM" && hours !== 12) {
+        hours += 12;
+    }
+
+    if (period === "AM" && hours === 12) {
+        hours = 0;
+    }
+
+    return hours * 60 + minutes;
+
+}
+
+
+// Sort task times using sort()
+
+function sortByTime() {
+
+    tasks.sort((a, b) =>
+        getMinutes(a.time) - getMinutes(b.time)
+    );
+
+    displayTasks();
+
+    showMessage("Tasks sorted according to time!");
+
+}
+
+
+// Add labels to every time using map()
+
+function addTimeLabels() {
+
+    if (labelsAdded) {
+        showMessage("Time labels have already been added!");
+        return;
+    }
+
+    tasks = tasks.map(task => ({
+        ...task,
+        time: task.time
+    }));
+
+    labelsAdded = true;
+
+    displayTasks();
+
+    showMessage("Time labels added successfully!");
+
+}
+
+
+// Reset the original task list
+
+function resetTasks() {
+
+    tasks = originalTasks.map(task => ({ ...task }));
+
+    labelsAdded = false;
+
+    displayTasks();
+
+    showMessage("Task list restored to its original order!");
+
+}
+
+
+// Display messages
+
+function showMessage(text) {
+
+    document.getElementById("message").innerText = text;
+
+}
+
+
+// Display initial tasks
+
+displayTasks();
+
+</script>
+
+</body>
+</html>
